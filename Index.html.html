@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang='sv'>
+<head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Resident Evil Samlarapp 2.0</title>
+<style>
+body{font-family:system-ui;background:#121212;color:#fff;margin:0;padding:15px}
+.card{background:#1e1e1e;padding:12px;border-radius:12px;margin:8px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#222;padding:10px;border-radius:10px}
+input,select{width:100%;padding:8px;border-radius:8px;border:1px solid #444;background:#222;color:#fff}
+.progress{height:20px;background:#333;border-radius:10px;overflow:hidden}.fill{height:100%;background:#00c853;width:0}
+.small{font-size:12px;color:#bbb}
+</style></head><body>
+<h1>🧟 Resident Evil Samlarapp 2.0</h1>
+<div class='grid'>
+<div class='stat'>Ägda<br><b id='owned'>0</b></div>
+<div class='stat'>Saknas<br><b id='missing'>38</b></div>
+<div class='stat'>Inköpsvärde<br><b id='buy'>0 kr</b></div>
+<div class='stat'>Marknadsvärde<br><b id='market'>0 kr</b></div>
+</div>
+<p>Samlargrad</p><div class='progress'><div id='fill' class='fill'></div></div><p id='pct'>0%</p>
+<input id='search' placeholder='Sök spel eller konsol'>
+<div id='list'></div>
+<script>
+const games=[['Sega Saturn','Resident Evil'],['Sega Dreamcast','Resident Evil 2'],['Sega Dreamcast','Resident Evil 3: Nemesis'],['Sega Dreamcast','Resident Evil Code: Veronica'],['Nintendo 64','Resident Evil 2'],['Nintendo GameCube','Resident Evil (Remake)'],['Nintendo GameCube','Resident Evil Zero'],['Nintendo GameCube','Resident Evil 2'],['Nintendo GameCube','Resident Evil 3: Nemesis'],['Nintendo GameCube','Resident Evil Code: Veronica X'],['Nintendo GameCube','Resident Evil 4'],['Nintendo DS','Resident Evil: Deadly Silence'],['Nintendo Wii','Resident Evil 4: Wii Edition'],['Nintendo Wii','Resident Evil: The Umbrella Chronicles'],['Nintendo Wii','Resident Evil: The Darkside Chronicles'],['Nintendo Wii','Resident Evil Archives: Resident Evil'],['Nintendo Wii','Resident Evil Archives: Resident Evil Zero'],['Nintendo 3DS','Resident Evil: The Mercenaries 3D'],['Nintendo 3DS','Resident Evil Revelations'],['Nintendo Wii U','Resident Evil Revelations'],['Nintendo Switch','Resident Evil Origins Collection'],['Nintendo Switch','Resident Evil Triple Pack'],['Nintendo Switch','Resident Evil'],['Nintendo Switch','Resident Evil 0 HD Remaster'],['Nintendo Switch','Resident Evil 4'],['Nintendo Switch','Resident Evil 5'],['Nintendo Switch','Resident Evil 6'],['Nintendo Switch','Resident Evil Revelations Collection'],['Nintendo Switch','Resident Evil 2 Cloud Version'],['Nintendo Switch','Resident Evil 3 Cloud Version'],['Nintendo Switch','Resident Evil 7: Biohazard Cloud Version'],['Nintendo Switch','Resident Evil Village Cloud Version'],['Nintendo Switch 2','Resident Evil Requiem'],['Nintendo Switch 2','Resident Evil 2 Deluxe Edition'],['Nintendo Switch 2','Resident Evil 3'],['Nintendo Switch 2','Resident Evil 4 Gold Edition'],['Nintendo Switch 2','Resident Evil 7: Biohazard Gold Edition'],['Nintendo Switch 2','Resident Evil Village Gold Edition']];
+const list=document.getElementById('list');
+function render(f=''){list.innerHTML='';games.forEach((g,i)=>{if(!(g[0]+' '+g[1]).toLowerCase().includes(f.toLowerCase()))return;let owned=localStorage.getItem('own'+i)==='1';let buy=localStorage.getItem('buy'+i)||'';let market=localStorage.getItem('market'+i)||'';let div=document.createElement('div');div.className='card';div.innerHTML=`<label><input type='checkbox' data-i='${i}' ${owned?'checked':''}> Ägd</label><h3>${g[1]}</h3><div class='small'>${g[0]}</div><input data-buy='${i}' type='number' placeholder='Inköpspris' value='${buy}'><input data-market='${i}' type='number' placeholder='Marknadsvärde' value='${market}'>`;list.appendChild(div);});update();}
+function update(){let owned=0,b=0,m=0;games.forEach((g,i)=>{if(localStorage.getItem('own'+i)==='1')owned++;b+=Number(localStorage.getItem('buy'+i)||0);m+=Number(localStorage.getItem('market'+i)||0);});document.getElementById('owned').textContent=owned;document.getElementById('missing').textContent=games.length-owned;document.getElementById('buy').textContent=b+' kr';document.getElementById('market').textContent=m+' kr';let p=Math.round(owned/games.length*100);document.getElementById('pct').textContent=p+'%';document.getElementById('fill').style.width=p+'%';}
+document.addEventListener('change',e=>{if(e.target.type==='checkbox'){localStorage.setItem('own'+e.target.dataset.i,e.target.checked?'1':'0');}if(e.target.dataset.buy!==undefined){localStorage.setItem('buy'+e.target.dataset.buy,e.target.value);}if(e.target.dataset.market!==undefined){localStorage.setItem('market'+e.target.dataset.market,e.target.value);}update();});
+document.getElementById('search').addEventListener('input',e=>render(e.target.value));render();
+</script></body></html>
